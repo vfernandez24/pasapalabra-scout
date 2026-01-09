@@ -77,7 +77,7 @@ function App() {
 
     const nextIndex = getNextNoneLetterIndex(selectedLetter);
 
-    if (nextIndex === -1) {
+    if (nextIndex === -1 || redCounter + blueCounter === letras.length - 1) {
       setEndPage(true);
     } else {
       setSelectedLetter(nextIndex);
@@ -161,7 +161,11 @@ function App() {
           </h1>
           <p className="text-lg text-center font-medium block padding-8">
             El equipo{" "}
-            <samp>
+            <samp
+              className={`${
+                redCounter > blueCounter ? "text-[#da9b26]" : "text-green-500"
+              } font-bold text-xl`}
+            >
               {redCounter < blueCounter ? groupNames.team2 : groupNames.team1}
             </samp>{" "}
             ha ganado con {redCounter < blueCounter ? blueCounter : redCounter}{" "}
