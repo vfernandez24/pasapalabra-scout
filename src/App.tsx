@@ -7,6 +7,7 @@ const INNER_RADIUS = 150;
 
 function App() {
   const [isFirstPage, setIsFirstPage] = useState<boolean>(true);
+  const [endPage, setEndPage] = useState<boolean>(false);
   const [groupNames, setGroupNames] = useState<{
     team1: string;
     team2: string;
@@ -48,7 +49,41 @@ function App() {
     { letter: "Z", status: "none" },
   ]);
 
-  function changeLetterState() {}
+  function getNextNoneLetterIndex(startIndex: number) {
+    const total = letras.length;
+
+    for (let i = 1; i <= total; i++) {
+      const index = (startIndex + i) % total;
+      if (letras[index].status === "none") {
+        return index;
+      }
+    }
+
+    return -1;
+  }
+
+  function changeLetterState(newStatus: "team1" | "team2" | "none") {
+    const newLetras = letras.map((letra, index) =>
+      index === selectedLetter ? { ...letra, status: newStatus } : letra
+    );
+
+    setLetras(newLetras);
+
+    if (newStatus === "team1") {
+      setRedCounter((prev) => prev + 1);
+    } else if (newStatus === "team2") {
+      setBlueCounter((prev) => prev + 1);
+    }
+
+    const nextIndex = getNextNoneLetterIndex(selectedLetter);
+
+    if (nextIndex === -1) {
+      setEndPage(true);
+    } else {
+      setSelectedLetter(nextIndex);
+    }
+  }
+
   return (
     <div
       className="bg-linear-210 from-blue-300 to-blue-900 h-screen w-screen flex items-center justify-evenly flex-col"
@@ -58,11 +93,11 @@ function App() {
       <div
         className={`${
           isFirstPage === true ? "flex" : "hidden"
-        } rounded-xl absolute top-1/2 left-1/2 -translate-1/2 w-100 flex h-4/5 flex-col bg-white z-20`}
+        } rounded-xl absolute top-1/2 left-1/2 -translate-1/2 w-100 flex h-auto p-10 flex-col bg-white z-30`}
         id="personalizationPage"
       >
         <form
-          className="w-full h-4/5 flex flex-col items-center justify-evenly"
+          className="w-full h-auto flex flex-col items-center justify-evenly"
           action=""
         >
           <h1 className="text-2xl text-center font-bold text-[#439647] block padding-8">
@@ -103,9 +138,9 @@ function App() {
             />
           </label>
         </form>
-        <div className="h-1/5 w-full flex items-center justify-center">
+        <div className="h-1/5 w-ful pt-5  flex items-center justify-center">
           <button
-            className=""
+            className="w-auto h-auto py-3 cursor-pointer hover:scale-[1.1] duration-500 transition-all px-10 to-green-500 from-[#da9b26] bg-linear-120 rounded-xl text-xl text-white font-medium"
             onClick={() => {
               setIsFirstPage(false);
             }}
@@ -114,12 +149,59 @@ function App() {
           </button>
         </div>
       </div>
+
+      {/* END PAGE */}
+      {endPage && (
+        <div
+          id="endPage"
+          className="rounded-xl absolute top-1/2 left-1/2 -translate-1/2 w-100 flex h-auto p-10 items-center justify-center flex-col gap-5 bg-white z-30"
+        >
+          <h1 className="text-2xl text-center font-bold text-[#439647] block padding-8">
+            Fin de la partida
+          </h1>
+          <p className="text-lg text-center font-medium block padding-8">
+            El equipo{" "}
+            <samp>
+              {redCounter < blueCounter ? groupNames.team2 : groupNames.team1}
+            </samp>{" "}
+            ha ganado con {redCounter < blueCounter ? blueCounter : redCounter}{" "}
+            puntos.
+          </p>
+          <img src="/medalla-de-oro.png" className="w-1/2 h-auto" />
+        </div>
+      )}
+
+      {/* OVERLAY */}
       <div
         className={`${
-          isFirstPage === true ? "flex" : "hidden"
-        } absolute top-0 left-0 z-10 w-screen h-screen bg-black opacity-70`}
+          isFirstPage || endPage ? "flex" : "hidden"
+        } absolute top-0 left-0 z-20 w-screen h-screen bg-black opacity-70`}
         id="overlay"
       ></div>
+
+      {/* CONTADORES */}
+      <div
+        id="contadorTeam1"
+        className="absolute flex items-center justify-around top-10 gap-5 left-12 h-14 w-auto bg-[#da9b26] rounded-lg p-5"
+      >
+        <div className="h-11 flex items-center justify-center w-auto px-10 text-white text-lg font-semibold">
+          {groupNames.team1}
+        </div>
+        <div className="h-11 items-center flex justify-center text-xl text-[#da9b26] font-bold w-11 px-10 bg-white rounded-lg">
+          {redCounter}
+        </div>
+      </div>
+      <div
+        id="contadorTeam2"
+        className="absolute flex items-center justify-around top-10 gap-5 right-12 h-14 w-auto bg-green-500 rounded-lg p-5"
+      >
+        <div className="h-11 items-center flex justify-center text-xl text-green-500 font-bold w-11 px-10 bg-white rounded-lg">
+          {blueCounter}
+        </div>
+        <div className="h-11 flex items-center justify-center w-auto px-10 text-white text-lg font-semibold">
+          {groupNames.team2}
+        </div>
+      </div>
 
       {/* ROSCO */}
       <div
@@ -163,13 +245,22 @@ function App() {
         id="buttons"
         className="w-1/2 h-24 flex items-center justify-between"
       >
-        <button className="min-w-1/5 px-5 h-2/3 rounded-lg cursor-pointer border-2 border-[#da9b26] hover:scale-[1.2] hover:bg-white hover:text-[#da9b26] transition-all font-semibold text-xl duration-500 bg-[#da9b26]">
+        <button
+          onClick={() => changeLetterState("team1")}
+          className="min-w-1/5 px-8 h-2/3 rounded-lg cursor-pointer border-2 border-[#da9b26] hover:scale-[1.2] hover:bg-white hover:text-[#da9b26] transition-all font-semibold text-xl duration-500 bg-[#da9b26]"
+        >
           {groupNames.team1}
         </button>
-        <button className="min-w-1/5 px-5 h-2/3 rounded-lg cursor-pointer border-2 border-blue-500 hover:scale-[1.2] hover:bg-white hover:text-blue-500 transition-all font-semibold text-xl duration-500 bg-blue-500">
+        <button
+          onClick={() => changeLetterState("none")}
+          className="min-w-1/5 px-8 h-2/3 rounded-lg cursor-pointer border-2 border-blue-500 hover:scale-[1.2] hover:bg-white hover:text-blue-500 transition-all font-semibold text-xl duration-500 bg-blue-500"
+        >
           PASAPALABRA
         </button>
-        <button className="min-w-1/5 px-5 h-2/3 rounded-lg cursor-pointer border-2 border-green-500 hover:scale-[1.2] hover:bg-white hover:text-green-500 transition-all font-semibold text-xl duration-500 bg-green-500">
+        <button
+          onClick={() => changeLetterState("team2")}
+          className="min-w-1/5 px-8 h-2/3 rounded-lg cursor-pointer border-2 border-green-500 hover:scale-[1.2] hover:bg-white hover:text-green-500 transition-all font-semibold text-xl duration-500 bg-green-500"
+        >
           {groupNames.team2}
         </button>
       </div>
