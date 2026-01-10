@@ -171,7 +171,7 @@ function App() {
             ha ganado con {redCounter < blueCounter ? blueCounter : redCounter}{" "}
             puntos.
           </p>
-          <img src="/medalla-de-oro.png" className="w-1/2 h-auto" />
+          <img src="/pasapalabra-scout/medalla-de-oro.png" className="w-1/2 h-auto" />
         </div>
       )}
 
